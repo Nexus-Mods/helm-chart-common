@@ -1,0 +1,40 @@
+{{/*
+Kubernetes standard labels
+*/}}
+{{- define "common.labels.standard" -}}
+app.kubernetes.io/name: {{ include "common.name" . }}
+helm.sh/chart: {{ include "common.chart" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+app.kubernetes.io/version: {{ include "common.appVersion" . }}
+{{- end -}}
+
+{{/*
+Labels to use on deploy.spec.selector.matchLabels and svc.spec.selector
+*/}}
+{{- define "common.labels.matchLabels" -}}
+app.kubernetes.io/name: {{ include "common.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}
+
+{{/*
+Template to use to inject gitlab ENV variables
+*/}}
+{{- define "common.gitlab.env" -}}
+{{ if .Values.gitlab.envName }}
+- name: GITLAB_ENVIRONMENT_NAME
+    value: {{ .Values.gitlab.envName | quote }}     
+{{ end }} 
+{{ if .Values.gitlab.envURL }}
+- name: GITLAB_ENVIRONMENT_URL
+    value: {{ .Values.gitlab.envURL | quote }}
+{{ end }}
+{{- end -}}
+
+{{/*
+Template to use to inject gitlab annotations
+*/}}
+{{- define "common.gitlab.annotations" -}}
+{{ if .Values.gitlab.app }}app.gitlab.com/app: {{ .Values.gitlab.app | quote }}{{ end }}
+{{ if .Values.gitlab.env }}app.gitlab.com/env: {{ .Values.gitlab.env | quote }}{{ end }}
+{{- end -}}
